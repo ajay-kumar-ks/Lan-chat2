@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>💬 LAN Chat</title>
+    <style>
+body {
+  font-family: Arial, sans-serif;
+  background-color: #37353E;
+  color: white;
+  padding: 40px 30%; /* default for large screens */
+}
+
+/* Medium screens (tablets) */
+@media (max-width: 1200px) {
+  body {
+    padding: 30px 15%;
+  }
+}
+
+/* Small screens (phones) */
+@media (max-width: 768px) {
+  body {
+    padding: 20px 5%;
+  }
+}
+
+/* Extra small screens */
+@media (max-width: 480px) {
+  body {
+    padding: 10px 2%;
+  }
+}
+
+
+      h2 {
+        text-align: center;
+      }
+
+      #messages {
+        background-color: #D3DAD9;
+        border-radius: 10px;
+        border: 1px solid #ccc;
+        padding: 10px;
+        height: 60vh;
+        overflow-y: auto;
+      }
+
+      .msg-container {
+        display: flex;
+        margin: 5px 0;
+      }
+
+      .msg {
+        background-color: #a4a4a7;
+        color: #201f1f;
+        border-radius: 10px;
+        padding: 8px 12px;
+        max-width: 70%;
+        word-wrap: break-word;
+        width: fit-content;
+      }
+
+      /* .msg.you {
+        background-color: #76c7c0;
+        align-self: flex-end;
+        margin-left: auto;
+      } */
+
+      .msg .name {
+        font-weight: bold;
+        font-size: 0.9rem;
+        margin-bottom: 3px;
+        display: block;
+      }
+
+      form {
+        margin-top: 15px;
+        display: flex;
+        gap: 5px;
+      }
+
+      input {
+        padding: 8px;
+        border-radius: 5px;
+        border: none;
+        flex: 1;
+      }
+
+      button {
+        padding: 8px 15px;
+        border: none;
+        border-radius: 5px;
+        background-color: #76c7c0;
+        color: #201f1f;
+        cursor: pointer;
+        font-weight: bold;
+      }
+
+      button:hover {
+        background-color: #6ab3ac;
+      }
+    </style>
+  </head>
+
+  <body>
+    <h2>💬 LAN Chat</h2>
+    <div id="messages"></div>
+
+    <form id="chatForm">
+      <input id="username" placeholder="Your name" style="flex: 0 0 80px;" required />
+      <input id="message" placeholder="Your message" required />
+      <button type="submit">Send</button>
+    </form>
+
+    <script>
+      const form = document.getElementById("chatForm");
+      const messagesDiv = document.getElementById("messages");
+
+      async function loadMessages() {
+        const res = await fetch("/messages");
+        const data = await res.json();
+
+        messagesDiv.innerHTML = "";
+        const currentUser = document.getElementById("username").value.trim();
+
+        data.reverse().forEach((m) => {
+          const msgDiv = document.createElement("div");
+          msgDiv.className = "msg-container";
+
+          const bubble = document.createElement("div");
+          bubble.className = "msg";
+          if (m.username === currentUser) bubble.classList.add("you");
+
+          bubble.innerHTML = `
+            <span class="name">${m.username}</span>
+            <span>${m.message}</span>
+          `;
+
+          msgDiv.appendChild(bubble);
+          messagesDiv.appendChild(msgDiv);
+        });
+
+        messagesDiv.scrollTop = messagesDiv.scrollHeight;
+      }
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const username = document.getElementById("username").value.trim();
+        const message = document.getElementById("message").value.trim();
+
+        if (!username || !message) return;
+
+        await fetch("/messages", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username, message }),
+        });
+
+        document.getElementById("message").value = "";
+        loadMessages();
+      });
+
+      setInterval(loadMessages, 2000);
+      loadMessages();
+    </script>
+  </body>
+</html>
